@@ -471,26 +471,29 @@ class _InputDialog(QDialog):
         hint.setObjectName("hint")
         root.addWidget(hint)
 
+        # ── contador de entradas ─────────────────────────────────
+        self._count = count
+        self._counter_lbl = QLabel(self._counter_text())
+        self._counter_lbl.setObjectName("hint")
+        self._edit.textChanged.connect(self._update_counter)
+        root.addWidget(self._counter_lbl)
+
         # ── relleno rápido ───────────────────────────────────────
-        quick_lbl = QLabel(f"Relleno rápido  ({count} valor{'es' if count != 1 else ''}):")
+        quick_lbl = QLabel("Relleno rápido:")
         quick_lbl.setObjectName("quick_label")
         root.addWidget(quick_lbl)
 
         quick_row = QHBoxLayout()
         quick_row.setSpacing(6)
-        presets = [("0s", "0"), ("1s", "1"), ("2s", "2"), ("5s", "5"),
-                   ("10s", "10"), ("1.5s", "1.5"), ("-1s", "-1")]
-        for label, val in presets:
-            b = QPushButton(label)
+        for val in ("0", "1", "2", "3", "5", "10", "100", "1.5", "-1"):
+            b = QPushButton(val)
             b.setObjectName("btn_quick")
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            b.setToolTip(f"Rellenar {count} campo(s) con {val}")
-            b.clicked.connect(lambda checked, v=val: self._fill_all(v, count))
+            b.clicked.connect(lambda checked, v=val: self._append(v))
             quick_row.addWidget(b)
         quick_row.addStretch()
-        clr = QPushButton("✕")
+        clr = QPushButton("✕ limpiar")
         clr.setObjectName("btn_clear")
-        clr.setToolTip("Limpiar campo")
         clr.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         clr.clicked.connect(self._edit.clear)
         quick_row.addWidget(clr)
@@ -521,9 +524,26 @@ class _InputDialog(QDialog):
         root.addLayout(btn_row)
         self._edit.setFocus()
 
-    def _fill_all(self, v: str, count: int):
-        self._edit.setText(" ".join([v] * count))
+    def _append(self, v: str):
+        cur = self._edit.text().strip()
+        self._edit.setText((cur + " " + v).strip())
         self._edit.setFocus()
+
+    def _counter_text(self) -> str:
+        cur = self._edit.text().strip() if hasattr(self, "_edit") else ""
+        filled = len(re.split(r"[\s,;]+", cur)) if cur else 0
+        n = self._count
+        if filled < n:
+            return f"Faltan {n - filled} de {n} valor{'es' if n != 1 else ''}"
+        elif filled == n:
+            return f"✓  {n} valor{'es' if n != 1 else ''} listo{'s' if n != 1 else ''}"
+        else:
+            return f"⚠  {filled} valores — el programa espera {n}"
+
+    def _update_counter(self):
+        self._counter_lbl.setText(self._counter_text())
+        ok_color = "#56d364" if re.split(r"[\s,;]+", self._edit.text().strip() or "x").__len__() == self._count and self._edit.text().strip() else "#58a6ff"
+        self._counter_lbl.setStyleSheet(f"color: {ok_color}; font-size: 8.5pt;")
 
     def value(self) -> str:
         return self._edit.text()
