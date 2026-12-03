@@ -736,22 +736,29 @@ class MainWindow(QMainWindow):
 
         # ── Ejemplos ──
         ex = mb.addMenu("Ejemplos")
-        # ── Ejercicios por grupo (EjerciciosFinalesCompisII.pdf) ──
-        _D = "tests/ejercicios_pdf/"
+        _D  = "tests/ejercicios_pdf/"
+        _DE = "tests/ejemplos/"
         _grupos = [
+            ("Grupo 10  (REVISION)", [
+                ("10.1 — Perimetro y area rectangulo  (secuencial)",   _D + "g10_e1_rectangulo.txt"),
+                ("10.2 — Aumento por categoria  (selectivo)",          _D + "g10_e2_aumento_categoria.txt"),
+                ("10.3 — Mayor de tres reales  (selectivo)",           _D + "g10_e3_mayor_de_tres_reales.txt"),
+                ("10.4 — Numeros perfectos <= N  (repetitivo)",        _D + "g10_e4_perfectos.txt"),
+                ("10.5 — Estadio, 5 localidades  (repetitivo)",        _D + "g10_e5_estadio.txt"),
+            ]),
             ("Grupo 1", [
                 ("1.1 — Invertir A, B, C, D  (secuencial)",           _D + "g01_e1_invertir_abcd.txt"),
                 ("1.2 — Positivo / negativo / nulo  (selectivo)",     _D + "g01_e2_signo.txt"),
                 ("1.3 — Orden creciente = 1  (selectivo)",            _D + "g01_e3_orden_creciente.txt"),
-                ("1.4 — Fibonacci, término N  (repetitivo)",          _D + "g01_e4_fibonacci.txt"),
+                ("1.4 — Fibonacci, termino N  (repetitivo)",          _D + "g01_e4_fibonacci.txt"),
                 ("1.5 — Lluvias NORTE / CENTRO / SUR  (repetitivo)",  _D + "g01_e5_lluvias.txt"),
             ]),
             ("Grupo 7", [
                 ("7.1 — (A + B)^2 / 3  (secuencial)",                 _D + "g07_e1_formula_AB.txt"),
                 ("7.2 — Positivo / negativo / nulo  (selectivo)",     _D + "g01_e2_signo.txt"),
-                ("7.3 — Tres números en orden creciente  (selectivo)", _D + "g07_e3_orden_creciente_imprimir.txt"),
+                ("7.3 — Tres numeros en orden creciente  (selectivo)", _D + "g07_e3_orden_creciente_imprimir.txt"),
                 ("7.4 — Elecciones, 4 candidatos  (repetitivo)",      _D + "g07_e4_elecciones.txt"),
-                ("7.5 — Fábricas, producción anual  (repetitivo)",    _D + "g03_e5_fabricas.txt"),
+                ("7.5 — Fabricas, produccion anual  (repetitivo)",    _D + "g03_e5_fabricas.txt"),
             ]),
         ]
         for _nombre, _items in _grupos:
