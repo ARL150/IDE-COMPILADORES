@@ -398,6 +398,31 @@ class _InputDialog(QDialog):
         QFrame#separator {
             background: #21262d;
         }
+        QPushButton#btn_quick {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            color: #8b949e;
+            font-family: 'Consolas', 'Menlo', monospace;
+            font-size: 9pt;
+            padding: 4px 10px;
+            min-width: 36px;
+        }
+        QPushButton#btn_quick:hover  { background: #21262d; color: #e6edf3; border-color: #58a6ff; }
+        QPushButton#btn_quick:pressed { background: #0d1117; }
+        QPushButton#btn_clear {
+            background: transparent;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            color: #f28b82;
+            font-size: 9pt;
+            padding: 4px 10px;
+        }
+        QPushButton#btn_clear:hover { border-color: #f28b82; color: #ff9492; }
+        QLabel#quick_label {
+            color: #484f58;
+            font-size: 8pt;
+        }
     """
 
     def __init__(self, parent, count: int, destinos: list):
@@ -446,6 +471,37 @@ class _InputDialog(QDialog):
         hint.setObjectName("hint")
         root.addWidget(hint)
 
+        # ── relleno rápido ───────────────────────────────────────
+        quick_lbl = QLabel(f"Relleno rápido  ({count} valor{'es' if count != 1 else ''}):")
+        quick_lbl.setObjectName("quick_label")
+        root.addWidget(quick_lbl)
+
+        quick_row = QHBoxLayout()
+        quick_row.setSpacing(6)
+        presets = [("0s", "0"), ("1s", "1"), ("2s", "2"), ("5s", "5"),
+                   ("10s", "10"), ("1.5s", "1.5"), ("-1s", "-1")]
+        for label, val in presets:
+            b = QPushButton(label)
+            b.setObjectName("btn_quick")
+            b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            b.setToolTip(f"Rellenar {count} campo(s) con {val}")
+            b.clicked.connect(lambda checked, v=val: self._fill_all(v, count))
+            quick_row.addWidget(b)
+        quick_row.addStretch()
+        clr = QPushButton("✕")
+        clr.setObjectName("btn_clear")
+        clr.setToolTip("Limpiar campo")
+        clr.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        clr.clicked.connect(self._edit.clear)
+        quick_row.addWidget(clr)
+        root.addLayout(quick_row)
+
+        # ── separador ───────────────────────────────────────────
+        sep2 = QFrame()
+        sep2.setObjectName("separator")
+        sep2.setFixedHeight(1)
+        root.addWidget(sep2)
+
         # ── botones ──────────────────────────────────────────────
         btn_row = QHBoxLayout()
         btn_row.setSpacing(10)
@@ -463,6 +519,10 @@ class _InputDialog(QDialog):
         btn_row.addWidget(btn_ok)
 
         root.addLayout(btn_row)
+        self._edit.setFocus()
+
+    def _fill_all(self, v: str, count: int):
+        self._edit.setText(" ".join([v] * count))
         self._edit.setFocus()
 
     def value(self) -> str:
