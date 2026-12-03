@@ -339,6 +339,137 @@ class EmptyState(QWidget):
 
 
 # ═══════════════════════════════════════════════════════════════
+# Diálogo de entrada de datos (tema oscuro)
+# ═══════════════════════════════════════════════════════════════
+class _InputDialog(QDialog):
+    _STYLE = """
+        QDialog {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+        }
+        QLabel#title {
+            color: #e6edf3;
+            font-size: 13pt;
+            font-weight: 600;
+        }
+        QLabel#subtitle {
+            color: #8b949e;
+            font-size: 9pt;
+        }
+        QLabel#hint {
+            color: #58a6ff;
+            font-size: 8.5pt;
+        }
+        QLineEdit {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #e6edf3;
+            font-family: 'Consolas', 'Menlo', monospace;
+            font-size: 11pt;
+            padding: 8px 12px;
+            selection-background-color: #1f6feb;
+        }
+        QLineEdit:focus {
+            border: 1px solid #1f6feb;
+        }
+        QPushButton#btn_ok {
+            background: #1f6feb;
+            border: none;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 9pt;
+            font-weight: 600;
+            padding: 7px 22px;
+        }
+        QPushButton#btn_ok:hover  { background: #388bfd; }
+        QPushButton#btn_ok:pressed { background: #1158c7; }
+        QPushButton#btn_cancel {
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #c9d1d9;
+            font-size: 9pt;
+            padding: 7px 22px;
+        }
+        QPushButton#btn_cancel:hover  { background: #30363d; }
+        QPushButton#btn_cancel:pressed { background: #161b22; }
+        QFrame#separator {
+            background: #21262d;
+        }
+    """
+
+    def __init__(self, parent, count: int, destinos: list):
+        super().__init__(parent)
+        self.setWindowTitle("Entradas")
+        self.setModal(True)
+        self.setFixedWidth(480)
+        self.setStyleSheet(self._STYLE)
+        self.setWindowFlags(
+            Qt.WindowType.Dialog |
+            Qt.WindowType.FramelessWindowHint
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(24, 20, 24, 20)
+        root.setSpacing(14)
+
+        # ── encabezado ──────────────────────────────────────────
+        title = QLabel("⬡  Entradas del programa")
+        title.setObjectName("title")
+        root.addWidget(title)
+
+        if destinos:
+            vars_txt = ", ".join(destinos)
+            sub = QLabel(f"Variables: {vars_txt}")
+        else:
+            sub = QLabel(f"El programa requiere {count} valor(es) de entrada.")
+        sub.setObjectName("subtitle")
+        sub.setWordWrap(True)
+        root.addWidget(sub)
+
+        # ── separador ───────────────────────────────────────────
+        sep = QFrame()
+        sep.setObjectName("separator")
+        sep.setFixedHeight(1)
+        root.addWidget(sep)
+
+        # ── campo de texto ───────────────────────────────────────
+        self._edit = QLineEdit()
+        self._edit.setPlaceholderText("Ej: 10  o  3.14, 7, -2")
+        self._edit.returnPressed.connect(self.accept)
+        root.addWidget(self._edit)
+
+        hint = QLabel("Separa con espacios o comas · reales con punto (1.5)")
+        hint.setObjectName("hint")
+        root.addWidget(hint)
+
+        # ── botones ──────────────────────────────────────────────
+        btn_row = QHBoxLayout()
+        btn_row.setSpacing(10)
+        btn_row.addStretch()
+
+        btn_cancel = QPushButton("Cancelar")
+        btn_cancel.setObjectName("btn_cancel")
+        btn_cancel.clicked.connect(self.reject)
+        btn_row.addWidget(btn_cancel)
+
+        btn_ok = QPushButton("Ejecutar")
+        btn_ok.setObjectName("btn_ok")
+        btn_ok.setDefault(True)
+        btn_ok.clicked.connect(self.accept)
+        btn_row.addWidget(btn_ok)
+
+        root.addLayout(btn_row)
+        self._edit.setFocus()
+
+    def value(self) -> str:
+        return self._edit.text()
+
+
+# ═══════════════════════════════════════════════════════════════
 # MainWindow
 # ═══════════════════════════════════════════════════════════════
 class MainWindow(QMainWindow):
@@ -1870,17 +2001,13 @@ class MainWindow(QMainWindow):
         if count == 0:
             return []
 
-        text, ok = QInputDialog.getText(
-            self,
-            "Entradas para el programa",
-            f"El programa tiene {count} lectura(s) cin: "
-            f"{', '.join(destinos) if destinos else '—'}.\n"
-            f"Si hay cin dentro de un ciclo, escribe todos los valores que se "
-            f"leerán, en orden.\n"
-            f"Separa con espacios o comas; los reales con punto (1.5):",
+        dlg = _InputDialog(
+            self, count,
+            destinos if destinos else [],
         )
-        if not ok or not text.strip():
+        if dlg.exec() != QDialog.DialogCode.Accepted:
             return [0] * count
+        text = dlg.value()
 
         raw = re.split(r"[\s,;]+", text.strip())
         vals: list = []
