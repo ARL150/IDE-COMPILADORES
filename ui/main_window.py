@@ -2043,12 +2043,16 @@ class MainWindow(QMainWindow):
     def _open_example(self, rel_path: str):
         """Abre un archivo de ejemplo, lo muestra en el editor y compila."""
         base = os.path.dirname(os.path.abspath(__file__))
-        # Buscar relativo al directorio del proyecto
         for root in [os.path.join(base, ".."), base]:
             full = os.path.normpath(os.path.join(root, rel_path))
             if os.path.exists(full):
+                # Cerrar pestaña existente con el mismo archivo para forzar recarga
+                for i in range(self._editor_tabs.count()):
+                    w = self._editor_tabs.widget(i)
+                    if hasattr(w, "file_path") and os.path.normpath(w.file_path or "") == full:
+                        self._editor_tabs.removeTab(i)
+                        break
                 self._open_single_file(full)
-                # Compilar automáticamente tras abrir
                 QTimer.singleShot(80, self.run_all)
                 return
         self._console.warning(f"No se encontró el ejemplo: {rel_path}")
